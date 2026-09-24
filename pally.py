@@ -25,7 +25,7 @@ import argparse
 import numpy as np
 import ppu_composite as ppu
 
-VERSION = "0.28.1"
+VERSION = "0.29.0"
 
 def parse_argv(argv):
     parser=argparse.ArgumentParser(
@@ -107,7 +107,7 @@ def parse_argv(argv):
         help="normalize all colors within gamut by scaling values",
         choices=[
             "scale",
-            "scale clip negative"
+            "clip negative"
         ])
     parser.add_argument(
         "-ppu",
@@ -387,6 +387,7 @@ RGB_to_YBYRY = np.array([
     [-0.299, -0.587,  0.886],
     [ 0.701, -0.587, -0.114]
 ], np.float64)
+
 RGB_to_YUV = np.array([
     RGB_to_YBYRY[0],
     RGB_to_YBYRY[1]*BY_rf,
@@ -418,18 +419,18 @@ YUV_to_RGB_bisqwit = np.linalg.inv(RGB_to_YUV_bisqwit)
 
 # thanks, NewRisingSun!
 # Sony CXA2025AS axis offsets from the datasheet
-
-YBYRY_to_RGB = np.linalg.inv(RGB_to_YBYRY)
+# we divide the gains by BY_rf because they are relative to the B-Y axis
+# Thanks patchy68k!
 
 CXA_JP_RY_angle = np.radians(95)
-CXA_JP_RY_gain = 0.78/RY_rf
 CXA_JP_GY_angle = np.radians(240)
-CXA_JP_GY_gain = 0.30
+CXA_JP_RY_gain = 0.78/BY_rf
+CXA_JP_GY_gain = 0.30/BY_rf
 
 CXA_US_RY_angle = np.radians(112)
-CXA_US_RY_gain = 0.83/RY_rf
 CXA_US_GY_angle = np.radians(252)
-CXA_US_GY_gain = 0.30
+CXA_US_RY_gain = 0.83/BY_rf
+CXA_US_GY_gain = 0.30/BY_rf
 
 CXA_BY_angle = 0
 CXA_BY_gain = 1/BY_rf
@@ -721,7 +722,7 @@ def normalize_RGB(RGB_buffer, args=None):
 
     # normalize takes priority over clip
     if args.normalize is not None:
-        if (args.normalize != "scale clip negative"):
+        if (args.normalize != "clip negative"):
             RGB_buffer -= np.amin(RGB_buffer)
         RGB_buffer /= np.amax(RGB_buffer)
     else:
