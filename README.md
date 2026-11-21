@@ -1,5 +1,7 @@
 # Pally
 
+[![AI:0 ZERO](https://img.shields.io/badge/AI-ZERO-grey?style=flat&logoSize=auto&labelColor=13171f)](https://0rwx.com)
+
 Previously known as `palgen_persune`, `palgen-persune`.
 
 An analog signal-based NES palette generator.
@@ -31,7 +33,7 @@ See `requirements.txt` for more details.
 
 ```txt
 usage: pally.py [-h] [-d] [--skip-plot] [-o OUTPUT]
-                [-f {.pal uint8,.pal double,.pal Jasc,.gpl,.png,.txt HTML hex,.txt MediaWiki,.h uint8_t}]
+                [-f {.pal uint8,.pal double,.pal Jasc,.gpl GIMP,.gpl Aseprite,.png,.txt HTML hex,.txt MediaWiki,.h uint8_t}]
                 [-yuv] [-e] [-t TEST_IMAGE] [-r RENDER_IMG] [-w] [-p]
                 [--plot-color PLOT_COLOR] [-n {scale,clip negative}]
                 [-ppu {2C02,2C03,2C04-0000,2C04-0001,2C04-0002,2C04-0003,2C04-0004,2C05-99,2C07}]
@@ -68,7 +70,7 @@ options:
                         format". if rendering with "--render-img", interpreted
                         as folder output. if rendering with "--test-image",
                         interpreted as image output.
-  -f {.pal uint8,.pal double,.pal Jasc,.gpl,.png,.txt HTML hex,.txt MediaWiki,.h uint8_t}, --file-format {.pal uint8,.pal double,.pal Jasc,.gpl,.png,.txt HTML hex,.txt MediaWiki,.h uint8_t}
+  -f {.pal uint8,.pal double,.pal Jasc,.gpl GIMP,.gpl Aseprite,.png,.txt HTML hex,.txt MediaWiki,.h uint8_t}, --file-format {.pal uint8,.pal double,.pal Jasc,.gpl GIMP,.gpl Aseprite,.png,.txt HTML hex,.txt MediaWiki,.h uint8_t}
                         file output format. default = ".pal uint8"
   -yuv, --yuv-format    Store color information in raw Y, b-y, and r-y (YUV)
                         triplet values instead of RGB. Disables colorimetry
@@ -198,7 +200,7 @@ options:
                         set custom display whitepoint, in CIE xy chromaticity
                         coordinates
 
-version 0.29.0
+version 0.30.0
 ```
 
 ## License

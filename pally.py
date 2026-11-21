@@ -25,7 +25,7 @@ import argparse
 import numpy as np
 import ppu_composite as ppu
 
-VERSION = "0.29.0"
+VERSION = "0.30.0"
 
 def parse_argv(argv):
     parser=argparse.ArgumentParser(
@@ -53,7 +53,8 @@ def parse_argv(argv):
             ".pal uint8",
             ".pal double",
             ".pal Jasc",
-            ".gpl",
+            ".gpl GIMP",
+            ".gpl Aseprite",
             ".png",
             ".txt HTML hex",
             ".txt MediaWiki",
@@ -1196,14 +1197,33 @@ def output_binary_double(RGB_buffer, args=None):
     with open((os.path.splitext(args.output)[0] + ".pal"), mode="wb") as Palette_file:
         Palette_file.write(RGB_buffer)
 
-def output_gimp_pal(RGB_buffer, args=None):
+def output_gpl_gimp(RGB_buffer, args=None):
     with open((os.path.splitext(args.output)[0] + ".gpl"), mode="wt", newline='\n') as Palette_file:
         Palette_file.write("GIMP Palette\n")
-        Palette_file.write("Name: generated NES/FC palette\n")
+        Palette_file.write("Name: Pally-generated NES/FC palette\n")
         Palette_file.write(f"Columns: {RGB_buffer.shape[1]}\n")
-        Palette_file.write("# https://github.com/Gumball2415/palgen-persune")
+        Palette_file.write("# https://github.com/Gumball2415/pally v"+VERSION)
         for luma in range(RGB_buffer.shape[0]):
             for hue in range(RGB_buffer.shape[1]):
+                color_byte = ((luma & 0x3) << 4) | hue
+                emphasis_byte = (luma >> 2) & 0x7
+                Palette_file.write(
+                    "\n{0:4d}{1:4d}{2:4d} ${3:02X} emphasis {4:03b}".format(
+                        np.uint8(np.around(RGB_buffer[luma, hue, 0] * 0xFF)),
+                        np.uint8(np.around(RGB_buffer[luma, hue, 1] * 0xFF)),
+                        np.uint8(np.around(RGB_buffer[luma, hue, 2] * 0xFF)),
+                        color_byte,
+                        emphasis_byte))
+
+def output_gpl_aseprite(RGB_buffer, args=None):
+    # ditto but transpose the buffer first
+    with open((os.path.splitext(args.output)[0] + ".gpl"), mode="wt", newline='\n') as Palette_file:
+        Palette_file.write("GIMP Palette\n")
+        Palette_file.write("Name: Pally-generated NES/FC palette but transposed for Aseprite use\n")
+        Palette_file.write(f"Columns: {RGB_buffer.shape[0]}\n")
+        Palette_file.write("# https://github.com/Gumball2415/pally v"+VERSION)
+        for hue in range(RGB_buffer.shape[1]):
+            for luma in range(RGB_buffer.shape[0]):
                 color_byte = ((luma & 0x3) << 4) | hue
                 emphasis_byte = (luma >> 2) & 0x7
                 Palette_file.write(
@@ -1512,7 +1532,8 @@ def main(argv=None):
             ".txt HTML hex": output_html_hex,
             ".txt MediaWiki": output_mediawiki_table,
             ".h uint8_t": output_cstyle_table,
-            ".gpl": output_gimp_pal,
+            ".gpl GIMP": output_gpl_gimp,
+            ".gpl Aseprite": output_gpl_aseprite,
             ".png": output_png
 
         }
